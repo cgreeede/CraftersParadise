@@ -36,6 +36,8 @@ public class CraftingListDefinition
     public bool Ephemeral { get; set; } = false;
     public bool Repeat { get; set; } = false;
     public int RepeatCount { get; set; } = 3;
+    public bool BuyFromVendors { get; set; } = false;
+    public int VendorGilLimit { get; set; } = 50000;
     public CraftLocation CraftLocation { get; set; } = CraftLocation.WhereGatheringEnds;
 
     public bool ShouldApplyQuickSynthAllOverrides(bool isOriginalRecipe)
@@ -111,6 +113,8 @@ public class CraftingListDefinition
             Repeat = Repeat,
             RepeatCount = RepeatCount,
             CraftLocation = CraftLocation,
+            BuyFromVendors = BuyFromVendors,
+            VendorGilLimit = VendorGilLimit,
         };
 
         foreach (var recipe in Recipes)

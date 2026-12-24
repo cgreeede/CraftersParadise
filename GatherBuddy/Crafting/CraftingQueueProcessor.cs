@@ -58,6 +58,8 @@ public class CraftingQueueProcessor
     private bool _roomMenderFailed;
     private int _roomMenderUses;
     private bool _craftHereAfterResume;
+    private VendorRestock? _vendorRestock;
+    private bool _vendorRestockDone;
     private const int MaxRoomMenderUsesInARow = 3;
 
     private List<CraftingListItem> QueueItems => _executionPlan?.Queue ?? EmptyQueue;
@@ -78,6 +80,9 @@ public class CraftingQueueProcessor
     public int CurrentProcessedRecipeTotal => _currentProcessedRecipeTotal;
     public CraftingListConsumableSettings? ListConsumables => _listConsumables;
     public bool HasPendingTasks() => _tasks.Count > 0;
+    /// <summary> What a step added by this fork is doing, or null. Shown instead of the name of the state. </summary>
+    public string? Activity
+        => _vendorRestock != null ? "Buying materials" : _locationTraveler != null ? "Traveling" : null;
     public bool HasCraftLocation => (PlanningSnapshot?.CraftLocation ?? CraftLocation.WhereGatheringEnds) != CraftLocation.WhereGatheringEnds;
 
     public delegate void StateChangedHandler(QueueState state);
@@ -286,7 +291,7 @@ public class CraftingQueueProcessor
             return;
         }
 
-        if (!EnsureCraftLocation())
+        if (!EnsureVendorMaterials() || !EnsureCraftLocation())
         {
             return;
         }
@@ -347,6 +352,37 @@ public class CraftingQueueProcessor
         {
             _jobSwitchRequestedFor = 0u;
             TransitionToRaphaelOrCraft();
+        }
+    }
+
+    /// <summary>
+    /// Fork addition: buys what gathering can't provide, once per run and before traveling to the crafting location.
+    /// Returns true once crafting can go on.
+    /// </summary>
+    private bool EnsureVendorMaterials()
+    {
+        if (_vendorRestockDone || _tasks.Count > 0 || PlanningSnapshot is not { BuyFromVendors: true } list)
+        {
+            return true;
+        }
+
+        _vendorRestock ??= new VendorRestock(MaterialTargets, list.VendorGilLimit);
+        switch (_vendorRestock.Update())
+        {
+            case VendorRestock.Result.Done:
+            _vendorRestock = null;
+            _vendorRestockDone = true;
+            return true;
+            case VendorRestock.Result.Failed:
+            var reason = $"{_vendorRestock.FailReason}. Get the materials yourself, then press Resume, or press Stop.";
+            _vendorRestock = null;
+            _vendorRestockDone = true;
+            GatherBuddy.Log.Warning($"[CraftingQueueProcessor] {reason}");
+            Communicator.PrintError(reason);
+            Pause(reason);
+            return false;
+            default:
+            return false;
         }
     }
 
@@ -1695,6 +1731,8 @@ public class CraftingQueueProcessor
         }
         _roomMender?.Stop();
         _roomMender = null;
+        _vendorRestock?.Stop();
+        _vendorRestock = null;
         if (_locationTraveler != null)
         {
             _locationTraveler = null;
@@ -1836,6 +1874,8 @@ public class CraftingQueueProcessor
         _retainerBellNavigator = null;
         _roomMender?.Stop();
         _roomMender = null;
+        _vendorRestock?.Stop();
+        _vendorRestock = null;
         if (_locationTraveler != null)
         {
             _locationTraveler = null;

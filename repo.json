@@ -25,13 +25,13 @@
     "IsTestingExclusive": false,
     "Punchline": "Gather, craft, repeat. An unofficial fork of GatherBuddy Reborn.",
     "AcceptsFeedback": false,
-    "AssemblyVersion": "1.1.0.0",
+    "AssemblyVersion": "1.2.0.0",
     "IsHide": false,
     "DownloadCount": 0,
-    "LastUpdate": 1798126479,
-    "DownloadLinkInstall": "https://raw.githubusercontent.com/cgreeede/CraftersParadise/main/plugins/CraftersParadise-1.1.0.zip",
-    "DownloadLinkUpdate": "https://raw.githubusercontent.com/cgreeede/CraftersParadise/main/plugins/CraftersParadise-1.1.0.zip",
-    "DownloadLinkTesting": "https://raw.githubusercontent.com/cgreeede/CraftersParadise/main/plugins/CraftersParadise-1.1.0.zip",
-    "Changelog": "New: choose where a list is crafted (Craft at, under Queue options), such as your apartment. A mender or repair node in the room is used for repairs. Needs Lifestream."
+    "LastUpdate": 1798126742,
+    "DownloadLinkInstall": "https://raw.githubusercontent.com/cgreeede/CraftersParadise/main/plugins/CraftersParadise-1.2.0.zip",
+    "DownloadLinkUpdate": "https://raw.githubusercontent.com/cgreeede/CraftersParadise/main/plugins/CraftersParadise-1.2.0.zip",
+    "DownloadLinkTesting": "https://raw.githubusercontent.com/cgreeede/CraftersParadise/main/plugins/CraftersParadise-1.2.0.zip",
+    "Changelog": "New: crafting lists can buy missing materials from gil vendors, with a gil limit per run. Turn it on under Queue options. Needs Allagan Tools or Allagan Item Search."
   }
 ]

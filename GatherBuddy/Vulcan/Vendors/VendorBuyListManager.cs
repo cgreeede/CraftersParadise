@@ -1131,6 +1131,30 @@ public sealed partial class VendorBuyListManager : IDisposable
             _ => [],
         };
 
+    /// <summary> Fork addition: like the default entry, but only from shops that take gil. Picks the cheapest one. </summary>
+    internal static bool TryResolveGilEntry(uint itemId, out VendorShopEntry entry, out VendorNpc vendor)
+    {
+        entry = null!;
+        vendor = null!;
+        foreach (var candidate in VendorShopResolver.GilShopEntries)
+        {
+            if (candidate.ItemId != itemId || candidate.CurrencyItemId != VendorShopResolver.GilCurrencyItemId || candidate.Cost == 0
+             || entry != null && candidate.Cost >= entry.Cost)
+            {
+                continue;
+            }
+
+            var npcs = VendorDevExclusions.GetSelectableNpcs(GetPurchasableNpcs(candidate), "resolving a gil vendor", candidate.ItemName);
+            if (npcs.Count > 0)
+            {
+                entry = candidate;
+                vendor = VendorPreferenceHelper.ResolvePreferredNpc(candidate, npcs) ?? npcs[0];
+            }
+        }
+
+        return entry != null;
+    }
+
     private static bool TryResolveDefaultEntry(uint itemId, out VendorShopEntry entry, out VendorNpc vendor)
     {
         entry = null!;

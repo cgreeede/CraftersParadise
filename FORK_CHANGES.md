@@ -19,3 +19,5 @@ Changes (2026-12-24):
 - 1.0.2: /cpr commands added (they were /cp in 1.0.1). The original commands still work but are hidden from the help list.
 - 1.1.0: "Craft at" list option (CraftLocation.cs), which travels with Lifestream before crafting and repairs at a mender in that place.
   Changed for it: CraftingQueueProcessor.cs, RepairManager.cs, CraftingListEditor.cs, CraftingListDefinition.cs, AutoGather.cs, IpcSubscribers.cs.
+- 1.2.0: "Buy missing items from vendors" list option with a gil limit (VendorRestock.cs).
+  Changed for it: CraftingQueueProcessor.cs, VendorBuyListManager.cs, CraftingListEditor.cs, CraftingListDefinition.cs, CraftingStatusWindow.cs, GatherBuddy.cs.

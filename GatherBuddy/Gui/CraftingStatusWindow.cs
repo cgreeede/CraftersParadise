@@ -62,7 +62,7 @@ public class CraftingStatusWindow : M3PanelWindow
             }
 
             var (stateLabel, stateTone, _) = DescribeState(currentState, _queueProcessor.Paused);
-            return (stateLabel, stateTone);
+            return (_queueProcessor.Paused ? stateLabel : _queueProcessor.Activity ?? stateLabel, stateTone);
         }
     }
 
@@ -121,6 +121,10 @@ public class CraftingStatusWindow : M3PanelWindow
 
         var scale = M3.Scale;
         var (stateLabel, stateTone, stateIcon) = DescribeState(currentState, paused);
+        if (!paused)
+        {
+            stateLabel = _queueProcessor.Activity ?? stateLabel;
+        }
 
         if (complete)
         {

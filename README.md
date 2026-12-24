@@ -32,6 +32,12 @@ On first launch it copies your GatherBuddy Reborn settings and lists. The origin
 The loop also ends when materials are missing, a craft is cancelled, nothing on the list was crafted, fewer than 5 bag slots are free
 between runs, or something else is started.
 
+## Buy materials from vendors
+
+Under **Queue options**, turn on **Buy missing items from vendors** and set a **Gil limit per run**. After gathering, materials that can't be
+gathered but are sold for gil are bought before crafting. If they would cost more than the limit, nothing is bought and the list pauses.
+Needs Allagan Tools or Allagan Item Search. Other currencies are never spent.
+
 ## Choose where to craft
 
 With [Lifestream](https://github.com/NightmareXIV/Lifestream) installed, open a list and set **Craft at** under **Queue options**: your

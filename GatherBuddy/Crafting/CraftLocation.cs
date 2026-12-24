@@ -190,7 +190,7 @@ public sealed class CraftLocationTraveler(CraftLocation location)
         return Result.Failed;
     }
 
-    private static bool IsReady()
+    internal static bool IsReady()
         => Dalamud.Objects.LocalPlayer != null
          && !Dalamud.Conditions[ConditionFlag.BetweenAreas]
          && !Dalamud.Conditions[ConditionFlag.BetweenAreas51]

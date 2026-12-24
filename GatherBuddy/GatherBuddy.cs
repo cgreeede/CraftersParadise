@@ -383,6 +383,7 @@ public partial class GatherBuddy : IDalamudPlugin
             CraftingGameInterop.Update();
             CraftingGatherBridge.Update();
             CraftingListRepeater.Update();
+            VendorRestock.CleanUp();
             VendorNavigator.Update();
             VendorPurchaseManager.Update();
             VendorBuyListManager.Update();

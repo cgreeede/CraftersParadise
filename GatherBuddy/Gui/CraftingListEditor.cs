@@ -1012,6 +1012,27 @@ public class CraftingListEditor
             SaveListAndRefresh(true);
         }
 
+        var buyFromVendors = _list.BuyFromVendors;
+        if (M3Widgets.RowSwitch("Buy missing items from vendors##bmv", ref buyFromVendors,
+                "After gathering, buy materials that can't be gathered but are sold for gil. Requires Allagan Tools or Allagan Item Search."))
+        {
+            _list.BuyFromVendors = buyFromVendors;
+            GatherBuddy.CraftingListManager.SaveList(_list);
+        }
+
+        if (_list.BuyFromVendors)
+        {
+            using var vendorOptions = M3SubGroup.Begin();
+            var gilLimit = Math.Clamp(_list.VendorGilLimit, 0, 99999999);
+            if (M3Widgets.RowNumber("Gil limit per run##bmvl", ref gilLimit, 10000, 0, 99999999))
+            {
+                _list.VendorGilLimit = Math.Clamp(gilLimit, 0, 99999999);
+                GatherBuddy.CraftingListManager.SaveList(_list);
+            }
+
+            M3Text.Draw("Pauses and buys nothing if a run would cost more.", M3TextStyle.Muted, true);
+        }
+
         var locationIndex = Math.Max(0, Array.IndexOf(CraftLocations.All, _list.CraftLocation));
         if (M3Widgets.RowCombo("Craft at##loc", ref locationIndex, CraftLocations.All.Length, i => CraftLocations.Label(CraftLocations.All[i]),
                 Lifestream.Enabled
