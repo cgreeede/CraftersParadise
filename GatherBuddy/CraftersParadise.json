@@ -1,0 +1,28 @@
+{
+  "Author": "cgreeede",
+  "Name": "Crafters Paradise",
+  "InternalName": "CraftersParadise",
+  "RepoUrl": "https://github.com/cgreeede/CraftersParadise",
+  "Description": "An unofficial fork of GatherBuddy Reborn by The Combat Reborn Team. It gathers materials and crafts with Vulcan like the original, and can repeat a crafting list: gather, craft, then gather again. Replaces GatherBuddy Reborn; do not run both. Automated gathering requires NavReborn or vnavmesh.",
+  "ApplicableVersion": "any",
+  "DalamudApiLevel": 15,
+  "TestingDalamudApiLevel": 15,
+  "Tags": [
+    "Gathering",
+    "Fishing",
+    "Mining",
+    "Botany",
+    "Weather",
+    "Alarms",
+    "Automatic",
+    "Forager",
+    "Crafting"
+  ],
+  "CategoryTags": [
+    "Jobs",
+    "Utility"
+  ],
+  "IsTestingExclusive": false,
+  "Punchline": "Gather, craft, repeat. An unofficial fork of GatherBuddy Reborn.",
+  "AcceptsFeedback": false
+}

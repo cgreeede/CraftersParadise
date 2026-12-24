@@ -8,7 +8,7 @@ namespace GatherBuddy.RebornUI;
 
 internal static class MaterialUI
 {
-    public const string ProductName = "GatherBuddy Reborn";
+    public const string ProductName = "Crafters Paradise";
 
     private const string LogoResource = "GatherBuddy.RebornUI.Images.Logo.png";
 

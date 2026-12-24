@@ -1,53 +1,48 @@
-# [![](https://raw.githubusercontent.com/FFXIV-CombatReborn/RebornAssets/main/IconAssets/GBR_Icon.png)](https://github.com/FFXIV-CombatReborn/GatherBuddyReborn)
+# Crafters Paradise
 
-**GatherBuddyReborn**
+A Dalamud plugin (API 15) for Final Fantasy XIV that gathers materials, crafts your list, then does it again.
 
-![Github Latest Releases](https://img.shields.io/github/downloads/FFXIV-CombatReborn/GatherBuddyReborn/latest/total.svg?style=for-the-badge)
-![Github License](https://img.shields.io/github/license/FFXIV-CombatReborn/GatherBuddyReborn.svg?label=License&style=for-the-badge)
-[![](https://dcbadge.limes.pink/api/server/p54TZMPnC9)](https://discord.gg/p54TZMPnC9)
+This is an **unofficial fork** of [GatherBuddy Reborn](https://github.com/FFXIV-CombatReborn/GatherBuddyReborn) 7.5.8.30 by The Combat
+Reborn Team. They made nearly all of it. This fork adds repeating crafting lists. The Combat Reborn Team doesn't support it, so please
+[report problems here](https://github.com/cgreeede/CraftersParadise/issues), not to them.
 
-[![Crowdin](https://badges.crowdin.net/gatherbuddy-reborn/localized.svg)](https://crowdin.com)
+## Install
 
-GatherBuddyReborn (GBR) is a community-made fork of the original GatherBuddy plugin for Final Fantasy XIV. It helps with all things gathering, and adds automated routes using the vnavmesh navigation plugin.
+1. In `/xlplugins`, disable **GatherBuddy Reborn** and **Artisan**. Vulcan can't craft while Artisan is loaded.
+2. Type `/xlsettings` and open **Experimental**.
+3. Under **Custom Plugin Repositories**, paste this link, press **+**, then save:
 
-## Features
+       https://raw.githubusercontent.com/cgreeede/CraftersParadise/main/repo.json
 
-- **AutoGather**: Automated pathing for gathering up to 10 full stacks (999 each) of a resource.
-- **Resource Queueing**: Create a list of resources you want and GBR will gather up to 10 stacks of each!
-- **Full BTN/MIN Automation**: GBR can find any Botanist or Miner item in the world and gather it for you, with no input needed after the initial setup.
+4. In `/xlplugins`, search for **Crafters Paradise** and install it.
 
-**NOTE**: The vnavmesh plugin is *required* for full automation. It is a separate plugin; see [vnavmesh](https://github.com/awgil/ffxiv_navmesh) for details.
-  
-## Installing
-If you have the original GatherBuddy installed, uninstall it first. GatherBuddyReborn will not run while it is installed.
+You also need [vnavmesh](https://github.com/awgil/ffxiv_navmesh) or NavReborn for automatic pathing. Lifestream is optional, for going home
+to craft.
 
-- Enter `/xlsettings` in the chat window and go to the Experimental tab in the window that opens.
-- **Scroll past the DevPlugins section to the Custom Plugin Repositories section.**
-- Paste the repository link below into the first free text field.
-```
-https://raw.githubusercontent.com/FFXIV-CombatReborn/CombatRebornRepo/main/pluginmaster.json
-```
-- Click the + button, then make sure the checkbox beside the new entry is ticked.
-- **Click the Save icon in the bottom right.**
+On first launch it copies your GatherBuddy Reborn settings and lists. The originals are not changed, and later changes are not shared.
 
-The repository's plugins now appear in the Available Plugins tab of the Dalamud Plugin Installer. Adding the repository does not install anything; find GatherBuddy Reborn in that tab and install it.
+## Repeat a crafting list
 
-## Want to contribute?
+1. Type `/vulcan` and open a list.
+2. Under **Queue options**, turn on **Repeat list** and set **Total runs** (2 to 99).
+3. Start the list as usual.
 
-- Create a fork
-- Make your changes
-- Test the changes
-- Create a PR and point it to main
+**Finish after this run** in the status window, or `/vulcan stoploop`, ends the loop after the current run. **Stop** ends it right away.
 
-## Links
+The loop also ends when materials are missing, a craft is cancelled, nothing on the list was crafted, fewer than 5 bag slots are free
+between runs, or something else is started.
 
-[vnavmesh](https://github.com/awgil/ffxiv_navmesh) Required for automated navigation
+Everything else works as in GatherBuddy Reborn, including its commands and its IPC names.
 
-## Attribution and Acknowledgements
+## Risk
 
-GatherBuddyReborn relies heavily on the work of the people below. Without it, GatherBuddyReborn would not be what it is today. Listing them here does NOT mean they endorse GatherBuddyReborn. In alphabetical order:
+Automation breaks the FFXIV terms of service and can get your account banned. Use it at your own risk.
 
-- All of the contributors to Dalamud and FFXIVLauncher
-- [Artisan](https://github.com/PunishXIV/Artisan): Taurenkey, pksage, Limiana, et al.
-- [GatherBuddy](https://github.com/Ottermandias/GatherBuddy): Ottermandias, et al.
-- [vnavmesh](https://github.com/awgil/ffxiv_navmesh): awgil, xanderscore, et al.
+## Build
+
+With the .NET 10 SDK, XIVLauncher and Dalamud installed: `dotnet build GatherBuddy/GatherBuddy.csproj -c Release`
+
+## License
+
+Apache 2.0, see [LICENSE](LICENSE). Parts of Vulcan are under the BSD 3-Clause License, see [NOTICE](GatherBuddy/Vulcan/NOTICE.md).
+Changes from the original are listed in [FORK_CHANGES.md](FORK_CHANGES.md).

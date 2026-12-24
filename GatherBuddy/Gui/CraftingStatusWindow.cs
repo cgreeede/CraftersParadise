@@ -267,6 +267,16 @@ public class CraftingStatusWindow : M3PanelWindow
                     CraftingGatherBridge.StopQueue();
                 }
 
+                if (CraftingListRepeater.Active)
+                {
+                    M3Text.Draw($"Run {CraftingListRepeater.CurrentRun} of {CraftingListRepeater.TotalRuns}", M3TextStyle.Label);
+                    if (M3Widgets.Button("##craft_stop_repeat", "Finish after this run", M3ButtonStyle.Tonal, FontAwesomeIcon.FlagCheckered, width: availWidth,
+                            tooltip: "Complete the current run, then do not repeat the list."))
+                    {
+                        CraftingListRepeater.Cancel("no more runs will be started.");
+                    }
+                }
+
                 M3Widgets.Divider(6f);
 
                 M3Text.Draw("Action delay", M3TextStyle.Label);

@@ -15,7 +15,7 @@ namespace GatherBuddy.Gui;
 
 public partial class Interface : M3ShellWindow, IDisposable
 {
-    private const string PluginName = "GatherBuddy Reborn";
+    private const string PluginName = "Crafters Paradise";
 
     private const string SectionBrowse = "Browse";
     private const string SectionPlan = "Plan";
@@ -25,6 +25,7 @@ public partial class Interface : M3ShellWindow, IDisposable
 
     public const string ItemsPageId = "gatherables";
     public const string FishPageId = "fish";
+    private const string IssuesUrl = "https://github.com/cgreeede/CraftersParadise/issues";
     public const string AutoGatherPageId = "auto_gather";
     public const string ConfigPresetsPageId = "config_presets";
 
@@ -37,7 +38,7 @@ public partial class Interface : M3ShellWindow, IDisposable
 
     private static readonly M3WindowAction[] MainWindowActions =
     [
-        M3Support.DiscordAction,
+        new("##cp_issues", FontAwesomeIcon.Bug, "Report a problem on GitHub"),
         new("##gbr_open_vulcan", FontAwesomeIcon.Hammer, "Open Vulcan, the crafting window"),
         new("##gbr_open_collectables", FontAwesomeIcon.BoxOpen, "Open the collectables window"),
     ];
@@ -161,7 +162,7 @@ public partial class Interface : M3ShellWindow, IDisposable
         switch (index)
         {
             case 0:
-            OpenDiscord();
+            OpenIssues();
             break;
             case 1:
             if (GatherBuddy.VulcanWindow == null)
@@ -188,16 +189,16 @@ public partial class Interface : M3ShellWindow, IDisposable
         }
     }
 
-    private static void OpenDiscord()
+    private static void OpenIssues()
     {
         try
         {
-            M3Support.OpenDiscord();
+            global::Dalamud.Utility.Util.OpenLink(IssuesUrl);
         }
         catch (Exception e)
         {
-            GatherBuddy.Log.Error($"Could not open {M3Support.DiscordInvite}:\n{e}");
-            M3Snackbar.Show("The Discord link couldn't be opened.", severity: M3Severity.Error);
+            GatherBuddy.Log.Error($"Could not open {IssuesUrl}:\n{e}");
+            M3Snackbar.Show("The link couldn't be opened.", severity: M3Severity.Error);
         }
     }
 

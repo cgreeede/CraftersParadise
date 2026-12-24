@@ -34,6 +34,8 @@ public class CraftingListDefinition
     public int RepairPercent { get; set; } = 50;
     public bool RetainerRestock { get; set; } = false;
     public bool Ephemeral { get; set; } = false;
+    public bool Repeat { get; set; } = false;
+    public int RepeatCount { get; set; } = 3;
 
     public bool ShouldApplyQuickSynthAllOverrides(bool isOriginalRecipe)
         => QuickSynthAll && (!QuickSynthAllPrecraftsOnly || !isOriginalRecipe);
@@ -105,6 +107,8 @@ public class CraftingListDefinition
             RepairPercent = RepairPercent,
             RetainerRestock = RetainerRestock,
             Ephemeral = Ephemeral,
+            Repeat = Repeat,
+            RepeatCount = RepeatCount,
         };
 
         foreach (var recipe in Recipes)

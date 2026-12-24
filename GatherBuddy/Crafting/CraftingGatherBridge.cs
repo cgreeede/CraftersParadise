@@ -1073,6 +1073,7 @@ public static class CraftingGatherBridge
         else
         {
             GatherBuddy.Log.Information("[CraftingGatherBridge] No queue processor running");
+            CraftingListRepeater.Cancel("the list was stopped.");
         }
     }
 

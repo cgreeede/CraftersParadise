@@ -278,11 +278,10 @@ public partial class FishRecorder
         internal FishRecorderClient()
             : base(new RateLimitingHandler(new HttpClientHandler()))
         {
-            var version = typeof(GatherBuddy).Assembly.GetName().Version?.ToString() ?? "0.0.0.0";
-            DefaultRequestHeaders.Add("X-Client-Version", version);
+            DefaultRequestHeaders.Add("X-Client-Version", GatherBuddy.UpstreamVersion);
 
             DefaultRequestHeaders.UserAgent.Clear();
-            DefaultRequestHeaders.UserAgent.ParseAdd($"GatherBuddyReborn/{version} (https://github.com/FFXIV-CombatReborn/GatherBuddyReborn)");
+            DefaultRequestHeaders.UserAgent.ParseAdd($"CraftersParadise/{GatherBuddy.Version} (https://github.com/cgreeede/CraftersParadise)");
         }
     }
 

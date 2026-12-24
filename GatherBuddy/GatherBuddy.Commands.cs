@@ -94,7 +94,7 @@ public partial class GatherBuddy
 
         _commands["/vulcan"] = new CommandInfo(OnVulcan)
         {
-            HelpMessage = "Open the Vulcan crafting interface. Use with a list ID/name to jump to that list, or 'craft <recipeId|name> [qty]' to gather the materials and craft it right away.",
+            HelpMessage = "Open the Vulcan crafting interface. Use with a list ID/name to jump to that list, or 'craft <recipeId|name> [qty]' to gather the materials and craft it right away. Use 'stoploop' to end a repeating list after its current run.",
             ShowInHelp = true,
         };
 
@@ -345,6 +345,16 @@ public partial class GatherBuddy
         if (parts[0].Equals("craft", StringComparison.OrdinalIgnoreCase))
         {
             OnVulcanCraft(parts);
+            return;
+        }
+
+        if (trimmed.Equals("stoploop", StringComparison.OrdinalIgnoreCase))
+        {
+            if (!CraftingListRepeater.Cancel("no more runs will be started."))
+            {
+                Communicator.Print("No crafting list is repeating.");
+            }
+
             return;
         }
 

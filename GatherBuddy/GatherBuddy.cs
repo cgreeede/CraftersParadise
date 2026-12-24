@@ -31,10 +31,17 @@ namespace GatherBuddy;
 
 public partial class GatherBuddy : IDalamudPlugin
 {
+    /// <summary> Name this plugin is installed under. Must match the assembly name. </summary>
+    public const string PluginInternalName = "CraftersParadise";
+
+    /// <summary> IPC prefix. Kept from GatherBuddy Reborn so plugins and scripts written for it keep working. </summary>
     public const string InternalName = "GatherBuddyReborn";
 
+    /// <summary> The GatherBuddy Reborn release this fork is based on. </summary>
+    public const string UpstreamVersion = "7.5.8.30";
+
     public static string Name
-        => InternalName;
+        => PluginInternalName;
 
     internal static readonly string Version = typeof(GatherBuddy).Assembly.GetName().Version?.ToString() ?? "0.0.0.0";
 
@@ -118,11 +125,13 @@ public partial class GatherBuddy : IDalamudPlugin
 
     public GatherBuddy(IDalamudPluginInterface pluginInterface)
     {
+        Dalamud.Initialize(pluginInterface);
+        ThrowIfUpstreamLoaded(pluginInterface);
         try
         {
-            Dalamud.Initialize(pluginInterface);
             Icons.Init(Dalamud.Textures);
-            Log = new Logger(InternalName);
+            Log = new Logger(PluginInternalName);
+            UpstreamSettingsImport.Run(pluginInterface);
             Backup.CreateAutomaticBackup(Log, pluginInterface.ConfigDirectory, GatherBuddyBackupFiles());
             ConfigStore = ConfigStore.Load(pluginInterface.ConfigFile);
             Config = ConfigStore.Config;
@@ -167,6 +176,7 @@ public partial class GatherBuddy : IDalamudPlugin
             CraftingGameInterop.Initialize();
             CraftingGatherBridge.Initialize(this);
             CraftingGameInterop.CraftFinished += (recipe, cancelled) => CraftingGatherBridge.OnCraftFinished(recipe, cancelled);
+            CraftingGameInterop.CraftFinished += CraftingListRepeater.OnCraftFinished;
 
             Task.Run(() =>
             {
@@ -274,6 +284,20 @@ public partial class GatherBuddy : IDalamudPlugin
         }
     }
 
+    /// <summary> Both plugins own the same commands and IPC names, so they cannot run side by side. </summary>
+    private static void ThrowIfUpstreamLoaded(IDalamudPluginInterface pluginInterface)
+    {
+        foreach (var plugin in pluginInterface.InstalledPlugins)
+        {
+            if (plugin.InternalName == InternalName && plugin.IsLoaded)
+            {
+                const string message = "GatherBuddy Reborn is enabled. Disable it in /xlplugins, then enable Crafters Paradise again.";
+                Dalamud.Chat.PrintError($"[Crafters Paradise] {message}");
+                throw new InvalidOperationException(message);
+            }
+        }
+    }
+
     private static void CheckForOGGB()
     {
         var plugins = Dalamud.PluginInterface.InstalledPlugins;
@@ -283,7 +307,7 @@ public partial class GatherBuddy : IDalamudPlugin
             {
                 Log.Error("First Party GatherBuddy detected. Please uninstall it to use this version.");
                 Communicator.PrintError(
-                    "[GatherBuddy Reborn] The original GatherBuddy plugin is installed. Please uninstall it and restart your game to use GatherBuddy Reborn.");
+                    "[Crafters Paradise] The original GatherBuddy plugin is installed. Please uninstall it and restart your game to use Crafters Paradise.");
                 break;
             }
         }
@@ -358,6 +382,7 @@ public partial class GatherBuddy : IDalamudPlugin
         {
             CraftingGameInterop.Update();
             CraftingGatherBridge.Update();
+            CraftingListRepeater.Update();
             VendorNavigator.Update();
             VendorPurchaseManager.Update();
             VendorBuyListManager.Update();

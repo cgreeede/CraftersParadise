@@ -1011,6 +1011,25 @@ public class CraftingListEditor
             _list.RetainerRestock = retainerRestock;
             SaveListAndRefresh(true);
         }
+
+        var repeat = _list.Repeat;
+        if (M3Widgets.RowSwitch("Repeat list##rpt", ref repeat,
+                "When the list is finished, gather the materials again and craft it again. Changes apply the next time you start the list."))
+        {
+            _list.Repeat = repeat;
+            GatherBuddy.CraftingListManager.SaveList(_list);
+        }
+
+        if (_list.Repeat)
+        {
+            using var repeatOptions = M3SubGroup.Begin();
+            var repeatCount = Math.Clamp(_list.RepeatCount, CraftingListRepeater.MinRuns, CraftingListRepeater.MaxRuns);
+            if (M3Widgets.RowNumber("Total runs##rptc", ref repeatCount, 1, CraftingListRepeater.MinRuns, CraftingListRepeater.MaxRuns))
+            {
+                _list.RepeatCount = Math.Clamp(repeatCount, CraftingListRepeater.MinRuns, CraftingListRepeater.MaxRuns);
+                GatherBuddy.CraftingListManager.SaveList(_list);
+            }
+        }
     }
 
     private void SaveListAndRefresh(bool regenerateMaterials)

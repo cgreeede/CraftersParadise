@@ -25,6 +25,7 @@ public partial class VulcanWindow
         GatherBuddy.Log.Information($"[VulcanWindow] Starting crafting list '{list.Name}' with {executionPlan.QueueView.Count} crafts from {executionPlan.ResolvedPlan.Recipes.Count} planned recipes");
         CraftingGatherBridge.StartQueueCraftAndGather(
             executionPlan, list.Consumables, list.Ephemeral ? (int?)list.ID : null);
+        CraftingListRepeater.Begin(list);
     }
 
     private static RecipeCraftSettings? BuildEffectiveQueueCraftSettings(
