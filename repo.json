@@ -25,13 +25,13 @@
     "IsTestingExclusive": false,
     "Punchline": "Gather, craft, repeat. An unofficial fork of GatherBuddy Reborn.",
     "AcceptsFeedback": false,
-    "AssemblyVersion": "1.0.0.0",
+    "AssemblyVersion": "1.0.1.0",
     "IsHide": false,
     "DownloadCount": 0,
-    "LastUpdate": 1798125431,
+    "LastUpdate": 1798125957,
     "DownloadLinkInstall": "https://raw.githubusercontent.com/cgreeede/CraftersParadise/main/plugins/CraftersParadise.zip",
     "DownloadLinkUpdate": "https://raw.githubusercontent.com/cgreeede/CraftersParadise/main/plugins/CraftersParadise.zip",
     "DownloadLinkTesting": "https://raw.githubusercontent.com/cgreeede/CraftersParadise/main/plugins/CraftersParadise.zip",
-    "Changelog": "First release. Based on GatherBuddy Reborn 7.5.8.30, with repeating crafting lists."
+    "Changelog": "New commands: /cp opens the plugin, /cpcraft opens crafting, /cpmake crafts an item, /cpstop ends a loop. The old commands still work."
   }
 ]

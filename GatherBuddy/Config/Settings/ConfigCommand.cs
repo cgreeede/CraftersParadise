@@ -19,7 +19,7 @@ public static class ConfigCommand
             "set" => Set(store, rest),
             "reset" => Reset(store, rest),
             "clear-temp" => [$"Cleared {store.ClearTemporary(ConfigStore.CommandOwner)} temporary values."],
-            _ => [$"Usage: /gatherbuddy {Usage}"],
+            _ => [$"Usage: /cp {Usage}"],
         };
     }
 
@@ -68,7 +68,7 @@ public static class ConfigCommand
         var parts = arguments.Split(' ', 2, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         if (parts.Length < 2)
         {
-            return [$"Usage: /gatherbuddy cfg set <path> <value> [--temp]"];
+            return [$"Usage: /cp cfg set <path> <value> [--temp]"];
         }
 
         var (setting, error) = ResolveSetting(parts[0]);

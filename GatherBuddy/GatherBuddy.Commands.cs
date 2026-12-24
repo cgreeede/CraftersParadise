@@ -44,47 +44,47 @@ public partial class GatherBuddy
         _commands["/gbr"] = new CommandInfo(OnGatherBuddy)
         {
             HelpMessage = "Use to open the GatherBuddy interface. Use /gbr cfg to view or change settings.",
-            ShowInHelp = true,
+            ShowInHelp = false,
         };
 
         _commands["/gather"] = new CommandInfo(OnGather)
         {
             HelpMessage = "Mark the nearest node containing the item supplied, teleport to the nearest aetheryte and equip appropriate gear.\n"
               + "You can use 'alarm' to gather the last triggered alarm or 'next' to gather the same item as before, but in the next-best location.",
-            ShowInHelp = true,
+            ShowInHelp = false,
         };
 
         _commands["/gatherbtn"] = new CommandInfo(OnGatherBtn)
         {
             HelpMessage =
                 "Mark the nearest botanist node containing the item supplied, teleport to the nearest aetheryte and equip appropriate gear.",
-            ShowInHelp = true,
+            ShowInHelp = false,
         };
 
         _commands["/gathermin"] = new CommandInfo(OnGatherMin)
         {
             HelpMessage =
                 "Mark the nearest miner node containing the item supplied, teleport to the nearest aetheryte and equip appropriate gear.",
-            ShowInHelp = true,
+            ShowInHelp = false,
         };
 
         _commands["/gatherfish"] = new CommandInfo(OnGatherFish)
         {
             HelpMessage =
                 "Mark the nearest fishing spot containing the fish supplied, teleport to the nearest aetheryte and equip fishing gear.",
-            ShowInHelp = true,
+            ShowInHelp = false,
         };
 
         _commands["/gathergroup"] = new CommandInfo(OnGatherGroup)
         {
             HelpMessage = "Teleport to the node of a group corresponding to current time. Use /gathergroup for more details.",
-            ShowInHelp = true,
+            ShowInHelp = false,
         };
 
         _commands["/gbc"] = new CommandInfo(OnGatherBuddyShort)
         {
             HelpMessage = "Some quick toggles for config options. Use without argument for help.",
-            ShowInHelp = true,
+            ShowInHelp = false,
         };
 
         _commands["/gatherdebug"] = new CommandInfo(OnGatherDebug)
@@ -95,37 +95,68 @@ public partial class GatherBuddy
         _commands["/vulcan"] = new CommandInfo(OnVulcan)
         {
             HelpMessage = "Open the Vulcan crafting interface. Use with a list ID/name to jump to that list, or 'craft <recipeId|name> [qty]' to gather the materials and craft it right away. Use 'stoploop' to end a repeating list after its current run.",
-            ShowInHelp = true,
+            ShowInHelp = false,
         };
 
         _commands["/vvendor"] = new CommandInfo(OnVendor)
         {
             HelpMessage = "Open the Vulcan Vendors tab. Use 'buylist' to open the Vendor Buy List window.",
-            ShowInHelp = true,
+            ShowInHelp = false,
         };
 
         _commands["/vbuylist"] = new CommandInfo(OnVendorBuyList)
         {
             HelpMessage = "Open the Vulcan Vendor Buy List window.",
-            ShowInHelp = true,
+            ShowInHelp = false,
         };
 
         _commands["/vulcanmb"] = new CommandInfo(OnVulcanMarketboard)
         {
             HelpMessage = "Open the Vulcan Marketboard tab.",
-            ShowInHelp = true,
+            ShowInHelp = false,
         };
 
         _commands["/vcollect"] = new CommandInfo(OnCollectablesWindow)
         {
             HelpMessage = "Open the Collectables turn-in and purchase window.",
-            ShowInHelp = true,
+            ShowInHelp = false,
         };
+
+        AddForkCommands();
 
         foreach (var (command, info) in _commands)
         {
             Dalamud.Commands.AddHandler(command, info);
         }
+    }
+
+    /// <summary>
+    /// Fork addition: the commands shown to users. The original ones above stay registered, but hidden, because macros,
+    /// scripts and <see cref="SeFunctions.MacroManager"/> use them.
+    /// </summary>
+    private void AddForkCommands()
+    {
+        Add("/cp", OnGatherBuddy, "Open Crafters Paradise. Use '/cp auto on' or '/cp auto off' for auto-gather, or '/cp cfg' to view or change settings.");
+        Add("/cpcraft", OnVulcan, "Open the crafting window. Add a list name or ID to jump to that list.");
+        Add("/cpmake", (command, arguments) => OnVulcan(command, $"craft {arguments}"), "Gather the materials for an item and craft it: /cpmake <item name or recipe ID> [quantity]");
+        Add("/cpstop", (command, _) => OnVulcan(command, "stoploop"), "End a repeating crafting list after its current run.");
+        Add("/cpgather", OnGather, "Go to the nearest node for an item. Use 'alarm' for the last alarm, or 'next' for the next-best location.");
+        Add("/cpbtn", OnGatherBtn, "Like /cpgather, but only as a botanist.");
+        Add("/cpmin", OnGatherMin, "Like /cpgather, but only as a miner.");
+        Add("/cpfish", OnGatherFish, "Go to the nearest fishing spot for a fish.");
+        Add("/cpgroup", OnGatherGroup, "Go to the node of a gather group that is up now. Use without a name for details.");
+        Add("/cptoggle", OnGatherBuddyShort, "Quick toggles, such as the gather window and alarms. Use without anything else for the list.");
+        Add("/cpvendor", OnVendor, "Open the vendors tab.");
+        Add("/cpbuylist", OnVendorBuyList, "Open the vendor buy list.");
+        Add("/cpmarket", OnVulcanMarketboard, "Open the market board tab.");
+        Add("/cpcollect", OnCollectablesWindow, "Open the collectables turn-in window.");
+
+        void Add(string command, IReadOnlyCommandInfo.HandlerDelegate handler, string help)
+            => _commands[command] = new CommandInfo(handler)
+            {
+                HelpMessage = help,
+                ShowInHelp = true,
+            };
     }
 
     private void DisposeCommands()
@@ -385,7 +416,7 @@ public partial class GatherBuddy
     {
         if (parts.Length < 2)
         {
-            Communicator.Print("/vulcan craft <recipeId | itemName> [quantity]");
+            Communicator.Print("Usage: /cpmake <item name or recipe ID> [quantity]");
             return;
         }
 
