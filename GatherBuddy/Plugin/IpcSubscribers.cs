@@ -755,6 +755,9 @@ namespace GatherBuddy.Plugin
         [EzIPC("Lifestream.ExecuteCommand", applyPrefix: false)]
         internal static readonly Action<string> ExecuteCommand;
 
+        [EzIPC("Lifestream.EnterApartment", applyPrefix: false)]
+        internal static readonly Action<bool>? EnterApartment;
+
         [EzIPC("Lifestream.IsBusy", applyPrefix: false)]
         internal static readonly Func<bool> IsBusy;
 

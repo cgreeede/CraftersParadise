@@ -2629,7 +2629,8 @@ namespace GatherBuddy.AutoGather
             }
 
             CloseGatheringAddons();
-            if (GatherBuddy.Config.AutoGatherConfig.GoHomeWhenDone)
+            // A crafting list with its own location travels there itself, so do not go home first.
+            if (GatherBuddy.Config.AutoGatherConfig.GoHomeWhenDone && Crafting.CraftingGatherBridge.ActiveQueueProcessor?.HasCraftLocation != true)
             {
                 EnqueueActionWithDelay(() => { GoHome(); });
             }

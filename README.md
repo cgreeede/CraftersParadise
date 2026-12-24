@@ -32,6 +32,14 @@ On first launch it copies your GatherBuddy Reborn settings and lists. The origin
 The loop also ends when materials are missing, a craft is cancelled, nothing on the list was crafted, fewer than 5 bag slots are free
 between runs, or something else is started.
 
+## Choose where to craft
+
+With [Lifestream](https://github.com/NightmareXIV/Lifestream) installed, open a list and set **Craft at** under **Queue options**: your
+apartment, your house, your free company house, a shared house or an inn room. After gathering, you go there before crafting starts.
+
+If a mender or an Allagan repair node is in the room, repairs are done there when **Enable repair** and **Prioritize NPC repair** are on in
+the crafting settings. Place it close to the entrance. If it can't be reached, the usual repair options are used instead.
+
 ## Commands
 
 | Command | What it does |

@@ -17,3 +17,5 @@ Changes (2026-12-24):
 - Web requests identify themselves as CraftersParadise.
 - README replaced; manifest.json replaced by repo.json.
 - 1.0.2: /cpr commands added (they were /cp in 1.0.1). The original commands still work but are hidden from the help list.
+- 1.1.0: "Craft at" list option (CraftLocation.cs), which travels with Lifestream before crafting and repairs at a mender in that place.
+  Changed for it: CraftingQueueProcessor.cs, RepairManager.cs, CraftingListEditor.cs, CraftingListDefinition.cs, AutoGather.cs, IpcSubscribers.cs.

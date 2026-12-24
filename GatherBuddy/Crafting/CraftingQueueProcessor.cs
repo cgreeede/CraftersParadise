@@ -52,6 +52,13 @@ public class CraftingQueueProcessor
     private uint _jobSwitchRequestedFor = 0u;
     private readonly Dictionary<uint, int> _missingIngredientFailures = [];
     private string _pauseReason = string.Empty;
+    private CraftLocationTraveler? _locationTraveler;
+    private uint _craftTerritory;
+    private RoomMenderRepair? _roomMender;
+    private bool _roomMenderFailed;
+    private int _roomMenderUses;
+    private bool _craftHereAfterResume;
+    private const int MaxRoomMenderUsesInARow = 3;
 
     private List<CraftingListItem> QueueItems => _executionPlan?.Queue ?? EmptyQueue;
     private Dictionary<uint, int> MaterialTargets => _executionPlan?.Materials ?? EmptyCounts;
@@ -71,6 +78,7 @@ public class CraftingQueueProcessor
     public int CurrentProcessedRecipeTotal => _currentProcessedRecipeTotal;
     public CraftingListConsumableSettings? ListConsumables => _listConsumables;
     public bool HasPendingTasks() => _tasks.Count > 0;
+    public bool HasCraftLocation => (PlanningSnapshot?.CraftLocation ?? CraftLocation.WhereGatheringEnds) != CraftLocation.WhereGatheringEnds;
 
     public delegate void StateChangedHandler(QueueState state);
     public delegate void QueueCompletedHandler();
@@ -278,6 +286,11 @@ public class CraftingQueueProcessor
             return;
         }
 
+        if (!EnsureCraftLocation())
+        {
+            return;
+        }
+
         var requiredJob = (uint)(recipe.Value.CraftType.RowId + 8);
         var currentJob = Dalamud.Objects.LocalPlayer?.ClassJob.RowId ?? 0;
 
@@ -337,6 +350,106 @@ public class CraftingQueueProcessor
         }
     }
 
+    /// <summary>
+    /// Fork addition: travels to the list's crafting location before the first craft, and again if a repair led somewhere else.
+    /// Returns true once crafting can go on.
+    /// </summary>
+    private bool EnsureCraftLocation()
+    {
+        if (!HasCraftLocation || _tasks.Count > 0)
+        {
+            return true;
+        }
+
+        var territory = Dalamud.ClientState.TerritoryType;
+        if (_craftTerritory != 0 && _craftTerritory == territory)
+        {
+            return true;
+        }
+
+        if (_craftHereAfterResume)
+        {
+            // The trip failed and the user pressed Resume, so wherever they are now is the place.
+            _craftHereAfterResume = false;
+            _craftTerritory = territory;
+            return true;
+        }
+
+        if (CraftingGameInterop.CurrentState == CraftingGameInterop.CraftState.IdleBetween)
+        {
+            _tasks.Add(() => CraftingTasks.TaskExitCraft());
+            return false;
+        }
+
+        var location = PlanningSnapshot!.CraftLocation;
+        if (_locationTraveler == null)
+        {
+            _locationTraveler = new CraftLocationTraveler(location);
+            if (!CraftLocations.IsInside(location, territory))
+            {
+                Communicator.Print($"Going to craft at: {CraftLocations.Label(location)}.");
+            }
+        }
+
+        switch (_locationTraveler.Update())
+        {
+            case CraftLocationTraveler.Result.Arrived:
+            _locationTraveler = null;
+            _craftTerritory = Dalamud.ClientState.TerritoryType;
+            return true;
+            case CraftLocationTraveler.Result.Failed:
+            var reason = $"{_locationTraveler.FailReason}. Go to where you want to craft ({CraftLocations.Label(location)}), then press Resume.";
+            _locationTraveler = null;
+            _craftHereAfterResume = true;
+            GatherBuddy.Log.Warning($"[CraftingQueueProcessor] {reason}");
+            Communicator.PrintError(reason);
+            Pause(reason);
+            return false;
+            default:
+            return false;
+        }
+    }
+
+    /// <summary> Fork addition: repairs at a mender in the crafting location, such as an Allagan repair node. </summary>
+    private unsafe bool TryQueueRoomMenderRepair()
+    {
+        if (_roomMender != null)
+        {
+            // The last try did not finish, so repair another way for the rest of this run.
+            _roomMender.Stop();
+            _roomMender = null;
+            _roomMenderFailed = true;
+            GatherBuddy.Log.Warning("[CraftingQueueProcessor] The mender at the crafting location could not be used");
+            Communicator.PrintError("Could not use the mender at your crafting location. Place it near the entrance, within a few steps of where you arrive.");
+        }
+
+        if (!HasCraftLocation || _roomMenderFailed || _roomMenderUses >= MaxRoomMenderUsesInARow || !GatherBuddy.Config.VulcanRepairConfig.PrioritizeNPCRepair
+         || Dalamud.ClientState.TerritoryType != _craftTerritory || RepairManager.FindClosestMender() is not { } mender)
+        {
+            return false;
+        }
+
+        var price = RepairManager.GetNPCRepairPrice();
+        var gil = InventoryManager.Instance()->GetInventoryItemCount(1);
+        if (gil < price)
+        {
+            GatherBuddy.Log.Warning($"[CraftingQueueProcessor] Not enough gil for the mender at the crafting location ({gil}/{price})");
+            return false;
+        }
+
+        GatherBuddy.Log.Information($"[CraftingQueueProcessor] Repairing at '{mender.Name.TextValue}' (cost: {price} gil)");
+        var repair = new RoomMenderRepair(mender);
+        _roomMender = repair;
+        _tasks.Add(repair.Walk);
+        _tasks.Add(() => CraftingTasks.TaskInteractWithRepairNPC());
+        _tasks.Add(repair.OpenMenu);
+        _tasks.Add(() => CraftingTasks.TaskExecuteRepair());
+        _tasks.Add(() => CraftingTasks.TaskCloseRepairWindow());
+        _tasks.Add(() => { _roomMender = null; TransitionFromRepairComplete(); return CraftingTasks.TaskResult.Done; });
+        _roomMenderUses++;
+        return true;
+    }
+
     private void TransitionToRaphaelOrCraft()
     {
         if (NeedsMateria())
@@ -357,6 +470,7 @@ public class CraftingQueueProcessor
             return;
         }
 
+        _roomMenderUses = 0;
 
         if (_currentQueueIndex < QueueItems.Count)
         {
@@ -1094,8 +1208,13 @@ public class CraftingQueueProcessor
             _tasks.Add(() => CraftingTasks.TaskExitCraft());
         }
 
+        if (TryQueueRoomMenderRepair())
+        {
+            return;
+        }
+
         var canSelfRepair = RepairManager.CanRepairAny();
-        var hasRepairNPC = RepairManager.RepairNPCNearby(out var npc);
+        var hasRepairNPC = RepairManager.RepairNPCNearby(out var npc) && !_roomMenderFailed;
         var prioritizeNPC = GatherBuddy.Config.VulcanRepairConfig.PrioritizeNPCRepair;
         var preferredNPC = GatherBuddy.Config.VulcanRepairConfig.PreferredRepairNPC;
 
@@ -1574,6 +1693,16 @@ public class CraftingQueueProcessor
             _retainerBellNavigator?.Stop();
             _retainerBellNavigator = null;
         }
+        _roomMender?.Stop();
+        _roomMender = null;
+        if (_locationTraveler != null)
+        {
+            _locationTraveler = null;
+            if (Lifestream.Enabled)
+            {
+                Lifestream.Abort();
+            }
+        }
         _tasks.Clear();
         YesAlready.Unlock();
 
@@ -1642,7 +1771,8 @@ public class CraftingQueueProcessor
                 StateChanged?.Invoke(_currentState);
             }
         }
-        else if (_currentState == QueueState.Crafting && CraftingGameInterop.CurrentState == CraftingGameInterop.CraftState.IdleNormal)
+        else if (_currentState is QueueState.Repairing or QueueState.ExtractingMateria
+              || _currentState == QueueState.Crafting && CraftingGameInterop.CurrentState == CraftingGameInterop.CraftState.IdleNormal)
         {
             _currentState = QueueState.WaitingForJobSwitch;
             StateChanged?.Invoke(_currentState);
@@ -1704,6 +1834,16 @@ public class CraftingQueueProcessor
         _retainerExecutor = null;
         _retainerBellNavigator?.Stop();
         _retainerBellNavigator = null;
+        _roomMender?.Stop();
+        _roomMender = null;
+        if (_locationTraveler != null)
+        {
+            _locationTraveler = null;
+            if (Lifestream.Enabled)
+            {
+                Lifestream.Abort();
+            }
+        }
     }
 
     public void TestRepair()

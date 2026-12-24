@@ -25,13 +25,13 @@
     "IsTestingExclusive": false,
     "Punchline": "Gather, craft, repeat. An unofficial fork of GatherBuddy Reborn.",
     "AcceptsFeedback": false,
-    "AssemblyVersion": "1.0.2.0",
+    "AssemblyVersion": "1.1.0.0",
     "IsHide": false,
     "DownloadCount": 0,
-    "LastUpdate": 1798126048,
-    "DownloadLinkInstall": "https://raw.githubusercontent.com/cgreeede/CraftersParadise/main/plugins/CraftersParadise.zip",
-    "DownloadLinkUpdate": "https://raw.githubusercontent.com/cgreeede/CraftersParadise/main/plugins/CraftersParadise.zip",
-    "DownloadLinkTesting": "https://raw.githubusercontent.com/cgreeede/CraftersParadise/main/plugins/CraftersParadise.zip",
-    "Changelog": "Commands now start with /cpr: /cpr opens the plugin, /cprcraft opens crafting, /cprmake crafts an item, /cprstop ends a loop. The GatherBuddy Reborn commands still work; the /cp ones from 1.0.1 don't."
+    "LastUpdate": 1798126479,
+    "DownloadLinkInstall": "https://raw.githubusercontent.com/cgreeede/CraftersParadise/main/plugins/CraftersParadise-1.1.0.zip",
+    "DownloadLinkUpdate": "https://raw.githubusercontent.com/cgreeede/CraftersParadise/main/plugins/CraftersParadise-1.1.0.zip",
+    "DownloadLinkTesting": "https://raw.githubusercontent.com/cgreeede/CraftersParadise/main/plugins/CraftersParadise-1.1.0.zip",
+    "Changelog": "New: choose where a list is crafted (Craft at, under Queue options), such as your apartment. A mender or repair node in the room is used for repairs. Needs Lifestream."
   }
 ]

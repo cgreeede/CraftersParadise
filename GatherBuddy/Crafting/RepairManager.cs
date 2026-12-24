@@ -106,29 +106,56 @@ public static unsafe class RepairManager
         {
             foreach (var obj in Dalamud.Objects)
             {
-                if (obj.ObjectKind != ObjectKind.EventNpc)
+                if (IsMender(obj) && Vector3.Distance(obj.Position, Dalamud.Objects.LocalPlayer.Position) <= 7)
                 {
-                    continue;
-                }
-
-                var enpcsheet = Dalamud.GameData.Excel.GetSheet<ENpcBase>();
-                if (enpcsheet != null && enpcsheet.TryGetRow(obj.BaseId, out var enpc))
-                {
-                    if (FindRepairDataIndex(enpc) >= 0)
-                    {
-                        var npcDistance = Vector3.Distance(obj.Position, Dalamud.Objects.LocalPlayer.Position);
-                        if (npcDistance > 7)
-                        {
-                            continue;
-                        }
-
-                        npc = obj;
-                        return true;
-                    }
+                    npc = obj;
+                    return true;
                 }
             }
         }
         return false;
+    }
+
+    /// <summary> The closest mender that is loaded, at any distance. Used inside houses, where menders are not in the game's map data. </summary>
+    public static IGameObject? FindClosestMender()
+    {
+        var player = Dalamud.Objects.LocalPlayer;
+        if (player == null)
+        {
+            return null;
+        }
+
+        IGameObject? closest = null;
+        var closestDistance = float.MaxValue;
+        foreach (var obj in Dalamud.Objects)
+        {
+            if (!obj.IsTargetable || !IsMender(obj))
+            {
+                continue;
+            }
+
+            var distance = Vector3.Distance(obj.Position, player.Position);
+            if (distance < closestDistance)
+            {
+                closest = obj;
+                closestDistance = distance;
+            }
+        }
+
+        return closest;
+    }
+
+    private static bool IsMender(IGameObject obj)
+    {
+        if (obj.ObjectKind == ObjectKind.EventNpc)
+        {
+            var sheet = Dalamud.GameData.Excel.GetSheet<ENpcBase>();
+            return sheet != null && sheet.TryGetRow(obj.BaseId, out var enpc) && FindRepairDataIndex(enpc) >= 0;
+        }
+
+        // In case a mender furnishing is an object instead of an NPC.
+        return obj.ObjectKind is ObjectKind.HousingEventObject or ObjectKind.EventObj
+         && obj.Name.TextValue.Contains("repair node", StringComparison.OrdinalIgnoreCase);
     }
 
     public static int GetNPCRepairPrice()

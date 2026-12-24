@@ -1012,6 +1012,17 @@ public class CraftingListEditor
             SaveListAndRefresh(true);
         }
 
+        var locationIndex = Math.Max(0, Array.IndexOf(CraftLocations.All, _list.CraftLocation));
+        if (M3Widgets.RowCombo("Craft at##loc", ref locationIndex, CraftLocations.All.Length, i => CraftLocations.Label(CraftLocations.All[i]),
+                Lifestream.Enabled
+                    ? "Go here after gathering, before crafting. If there is a mender or repair node here, it is used for repairs."
+                    : "Requires Lifestream to be installed and enabled.")
+         && locationIndex >= 0 && locationIndex < CraftLocations.All.Length)
+        {
+            _list.CraftLocation = CraftLocations.All[locationIndex];
+            GatherBuddy.CraftingListManager.SaveList(_list);
+        }
+
         var repeat = _list.Repeat;
         if (M3Widgets.RowSwitch("Repeat list##rpt", ref repeat,
                 "When the list is finished, gather the materials again and craft it again. Changes apply the next time you start the list."))

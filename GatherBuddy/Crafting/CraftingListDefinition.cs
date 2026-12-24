@@ -36,6 +36,7 @@ public class CraftingListDefinition
     public bool Ephemeral { get; set; } = false;
     public bool Repeat { get; set; } = false;
     public int RepeatCount { get; set; } = 3;
+    public CraftLocation CraftLocation { get; set; } = CraftLocation.WhereGatheringEnds;
 
     public bool ShouldApplyQuickSynthAllOverrides(bool isOriginalRecipe)
         => QuickSynthAll && (!QuickSynthAllPrecraftsOnly || !isOriginalRecipe);
@@ -109,6 +110,7 @@ public class CraftingListDefinition
             Ephemeral = Ephemeral,
             Repeat = Repeat,
             RepeatCount = RepeatCount,
+            CraftLocation = CraftLocation,
         };
 
         foreach (var recipe in Recipes)
