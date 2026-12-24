@@ -505,7 +505,7 @@ public partial class Interface
         }
 
         row.Next(ImGui.GetFrameHeight(), M3.Space2);
-        M3Widgets.HelpMarker("Use /cpgroup [name] [optional:minute offset] to call a group.\n"
+        M3Widgets.HelpMarker("Use /cprgroup [name] [optional:minute offset] to call a group.\n"
           + "This will /gather the item that is up currently (or [minute offset] eorzea minutes in the future).\n"
           + "If times for multiple items overlap, the first item from top to bottom will be gathered.");
     }

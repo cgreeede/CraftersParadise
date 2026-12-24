@@ -136,20 +136,20 @@ public partial class GatherBuddy
     /// </summary>
     private void AddForkCommands()
     {
-        Add("/cp", OnGatherBuddy, "Open Crafters Paradise. Use '/cp auto on' or '/cp auto off' for auto-gather, or '/cp cfg' to view or change settings.");
-        Add("/cpcraft", OnVulcan, "Open the crafting window. Add a list name or ID to jump to that list.");
-        Add("/cpmake", (command, arguments) => OnVulcan(command, $"craft {arguments}"), "Gather the materials for an item and craft it: /cpmake <item name or recipe ID> [quantity]");
-        Add("/cpstop", (command, _) => OnVulcan(command, "stoploop"), "End a repeating crafting list after its current run.");
-        Add("/cpgather", OnGather, "Go to the nearest node for an item. Use 'alarm' for the last alarm, or 'next' for the next-best location.");
-        Add("/cpbtn", OnGatherBtn, "Like /cpgather, but only as a botanist.");
-        Add("/cpmin", OnGatherMin, "Like /cpgather, but only as a miner.");
-        Add("/cpfish", OnGatherFish, "Go to the nearest fishing spot for a fish.");
-        Add("/cpgroup", OnGatherGroup, "Go to the node of a gather group that is up now. Use without a name for details.");
-        Add("/cptoggle", OnGatherBuddyShort, "Quick toggles, such as the gather window and alarms. Use without anything else for the list.");
-        Add("/cpvendor", OnVendor, "Open the vendors tab.");
-        Add("/cpbuylist", OnVendorBuyList, "Open the vendor buy list.");
-        Add("/cpmarket", OnVulcanMarketboard, "Open the market board tab.");
-        Add("/cpcollect", OnCollectablesWindow, "Open the collectables turn-in window.");
+        Add("/cpr", OnGatherBuddy, "Open Crafters Paradise. Use '/cpr auto on' or '/cpr auto off' for auto-gather, or '/cpr cfg' to view or change settings.");
+        Add("/cprcraft", OnVulcan, "Open the crafting window. Add a list name or ID to jump to that list.");
+        Add("/cprmake", (command, arguments) => OnVulcan(command, $"craft {arguments}"), "Gather the materials for an item and craft it: /cprmake <item name or recipe ID> [quantity]");
+        Add("/cprstop", (command, _) => OnVulcan(command, "stoploop"), "End a repeating crafting list after its current run.");
+        Add("/cprgather", OnGather, "Go to the nearest node for an item. Use 'alarm' for the last alarm, or 'next' for the next-best location.");
+        Add("/cprbtn", OnGatherBtn, "Like /cprgather, but only as a botanist.");
+        Add("/cprmin", OnGatherMin, "Like /cprgather, but only as a miner.");
+        Add("/cprfish", OnGatherFish, "Go to the nearest fishing spot for a fish.");
+        Add("/cprgroup", OnGatherGroup, "Go to the node of a gather group that is up now. Use without a name for details.");
+        Add("/cprtoggle", OnGatherBuddyShort, "Quick toggles, such as the gather window and alarms. Use without anything else for the list.");
+        Add("/cprvendor", OnVendor, "Open the vendors tab.");
+        Add("/cprbuylist", OnVendorBuyList, "Open the vendor buy list.");
+        Add("/cprmarket", OnVulcanMarketboard, "Open the market board tab.");
+        Add("/cprcollect", OnCollectablesWindow, "Open the collectables turn-in window.");
 
         void Add(string command, IReadOnlyCommandInfo.HandlerDelegate handler, string help)
             => _commands[command] = new CommandInfo(handler)
@@ -416,7 +416,7 @@ public partial class GatherBuddy
     {
         if (parts.Length < 2)
         {
-            Communicator.Print("Usage: /cpmake <item name or recipe ID> [quantity]");
+            Communicator.Print("Usage: /cprmake <item name or recipe ID> [quantity]");
             return;
         }
 

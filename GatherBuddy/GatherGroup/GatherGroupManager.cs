@@ -43,7 +43,7 @@ public class GatherGroupManager
     {
         SeStringBuilder b = new();
         b.AddText("Please use with ")
-            .ColoredText("/cpgroup ", GatherBuddy.Config.SeColorCommands)
+            .ColoredText("/cprgroup ", GatherBuddy.Config.SeColorCommands)
             .ColoredText("[Name] ", GatherBuddy.Config.SeColorNames)
             .ColoredText("[optional: Eorzea Minute Offset]\n", GatherBuddy.Config.SeColorArguments)
             .AddText("Available groups are:\n");

@@ -448,8 +448,8 @@ public partial class Interface
         }
 
         row.Next(ImGui.GetFrameHeight(), M3.Space2);
-        M3Widgets.HelpMarker("Use /cpgather alarm to gather the last item alarm triggered.\n"
-          + "Use /cpfish alarm to gather the last fish alarm triggered.");
+        M3Widgets.HelpMarker("Use /cprgather alarm to gather the last item alarm triggered.\n"
+          + "Use /cprfish alarm to gather the last fish alarm triggered.");
     }
 
     private void DrawAlarmPage()

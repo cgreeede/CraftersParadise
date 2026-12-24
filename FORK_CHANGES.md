@@ -16,4 +16,4 @@ Changes (2026-12-24):
 - Discord buttons replaced with a link to this repository's issues.
 - Web requests identify themselves as CraftersParadise.
 - README replaced; manifest.json replaced by repo.json.
-- 1.0.1: /cp commands added. The original commands still work but are hidden from the help list.
+- 1.0.2: /cpr commands added (they were /cp in 1.0.1). The original commands still work but are hidden from the help list.

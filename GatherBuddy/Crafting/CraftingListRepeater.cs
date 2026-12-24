@@ -65,7 +65,7 @@ public static class CraftingListRepeater
         }
 
         Track(processor);
-        Communicator.Print($"Repeating '{_list.Name}': run 1 of {_totalRuns}. Use /cpstop to finish after the current run.");
+        Communicator.Print($"Repeating '{_list.Name}': run 1 of {_totalRuns}. Use /cprstop to finish after the current run.");
     }
 
     /// <summary> Forget the remaining runs. A pass that is already running is left alone. </summary>
